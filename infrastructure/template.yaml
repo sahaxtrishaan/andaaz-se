@@ -1,0 +1,121 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Andaaz Se - Pan-India Multimodal AI Culinary Heritage & Sous-Chef Platform
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 1024
+    Environment:
+      Variables:
+        RECIPES_TABLE: !Ref RecipesTable
+        NOVA_PRO_MODEL_ID: amazon.nova-pro-v1:0
+        NOVA_LITE_MODEL_ID: amazon.nova-lite-v1:0
+        STRANDS_AGENT_MODEL_ID: amazon.nova-pro-v1:0
+
+Parameters:
+  CulinaryVocabName:
+    Type: String
+    Default: ""
+    Description: Optional Amazon Transcribe custom vocabulary name for pan-India culinary terms.
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ["*"]
+            AllowedMethods: [GET, PUT, POST, HEAD]
+            AllowedOrigins: ["*"]
+            MaxAge: 3600
+
+  RecipesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+
+  IngestTriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: lambdas.ingest_trigger.lambda_handler
+      Timeout: 900
+      MemorySize: 3008
+      EphemeralStorage:
+        Size: 2048
+      Environment:
+        Variables:
+          CULINARY_VOCAB_NAME: !Ref CulinaryVocabName
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref MediaBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RecipesTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - transcribe:StartTranscriptionJob
+                - transcribe:GetTranscriptionJob
+                - translate:TranslateText
+                - bedrock:InvokeModel
+                - bedrock:Converse
+              Resource: "*"
+      Events:
+        RawVideoUpload:
+          Type: S3
+          Properties:
+            Bucket: !Ref MediaBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: raw-videos/
+
+  SousChefApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: lambdas.sous_chef_api.lambda_handler
+      Timeout: 30
+      MemorySize: 1024
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref MediaBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:Converse
+                - translate:TranslateText
+                - polly:SynthesizeSpeech
+              Resource: "*"
+      Events:
+        SousChefCheck:
+          Type: HttpApi
+          Properties:
+            Path: /api/sous-chef/check
+            Method: POST
+
+Outputs:
+  MediaBucketName:
+    Description: S3 bucket for raw videos, keyframes, and recipe manifests
+    Value: !Ref MediaBucket
+  RecipesTableName:
+    Description: DynamoDB table for user recipes and cookbooks
+    Value: !Ref RecipesTable
+  SousChefApiUrl:
+    Description: HTTP API endpoint for live Sous-Chef mode
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/sous-chef/check"

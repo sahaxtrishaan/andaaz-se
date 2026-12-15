@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #FFFFEB;
+  --bg-card: #FFFFFF;
+  --bg-cream-muted: #F6F6DF;
+  --brand-forest: #034F46;
+  --brand-forest-hover: #023B34;
+  --accent-lilac: #F0D7FF;
+  --text-primary: #1A1A1A;
+  --text-muted: #52524E;
+  --border-subtle: #E2E2D0;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--text-primary);
+  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-eb-garamond), Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+}
+
+@keyframes marquee-slow {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes pan-blur {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(2%, 1%, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1.06);
+  }
+}
+
+@keyframes wave-bar {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-marquee-slow {
+  display: inline-flex;
+  animation: marquee-slow 24s linear infinite;
+}
+
+.animate-pan-blur {
+  animation: pan-blur 11s ease-in-out infinite;
+}
+
+.animate-wave-bar {
+  animation: wave-bar 1.1s ease-in-out infinite;
+  transform-origin: center;
+}

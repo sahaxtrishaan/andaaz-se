@@ -1,0 +1,47 @@
+Phrase	IPA	SoundsLike	DisplayAs
+tadka			tadka
+chaunk			chaunk
+phoron			phoron
+panch phoron			panch phoron
+thalippu			thalippu
+baghaar			baghaar
+kasuri methi			kasuri methi
+hing			hing
+kokum			kokum
+amchur			amchur
+garam masala			garam masala
+haldi			haldi
+jeera			jeera
+dhania			dhania
+elaichi			elaichi
+dalchini			dalchini
+laung			laung
+tej patta			tej patta
+rai			rai
+sarson			sarson
+shorshe			shorshe
+posto			posto
+curry patta			curry patta
+kadhai			kadhai
+tawa			tawa
+handi			handi
+katori			katori
+chutki			chutki
+mutthi			mutthi
+mutho			mutho
+thoda sa			thoda sa
+andaze se			andaze se
+andaaz			andaaz
+konjam			konjam
+chitikedu			chitikedu
+samanya			samanya
+bhuno			bhuno
+ghee			ghee
+ghee chhodne tak			ghee chhodne tak
+korma			korma
+sambar			sambar
+rasam			rasam
+dal			dal
+pulao			pulao
+biryani			biryani
+halwa			halwa

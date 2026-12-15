@@ -1,0 +1,16 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+*.pyc
+.aws-sam/
+
+# Environment & secrets
+.env
+.env*.local
+
+# OS files
+.DS_Store
+Thumbs.db
